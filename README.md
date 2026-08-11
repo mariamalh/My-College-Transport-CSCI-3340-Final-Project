@@ -33,8 +33,8 @@ My College Transit is a web application that helps bridge the gap between on-cam
 *  Authentication & Authorization
       . Protected profile page
       . Login/Logout Redirect
-*  Dynamic Navigation
-      . Guest see **Login** anf **Register**
+*  Dynamic Navigation:
+      . Guest see **Login** and **Register**
       . Logged-in users see **Profile** and **Logout**
 ---
 ## Developers
