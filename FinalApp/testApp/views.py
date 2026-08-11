@@ -27,3 +27,12 @@ def register(request):
 @login_required
 def profile(request):
     return render(request, 'testApp/profile.html')
+
+def routes(request):
+    return render(request, 'testApp/routes.html')
+
+def about(request):
+    return render(request, 'testApp/about.html')
+
+def livetransit(request):
+    return render(request, 'testApp/live-transit.html')
