@@ -41,4 +41,10 @@ urlpatterns = [
     ),
 
     path('profile/', views.profile, name='profile'),
+
+    path('about/', views.about, name='about'),
+
+    path('routes/', views.routes, name='routes'),
+
+    path('live-transit/', views.livetransit, name='livetransit'),
 ]

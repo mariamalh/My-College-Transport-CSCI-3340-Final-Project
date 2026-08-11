@@ -1,0 +1,321 @@
+{% load static %}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My College Transit</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: #f4f6f8;
+            color: #1f2933;
+        }
+
+        nav {
+            background: #002855;
+            color: white;
+            padding: 16px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-logo {
+            width: 65px;
+            height: 65px;
+            object-fit: contain;
+            background: white;
+            border-radius: 8px;
+            padding: 4px;
+        }
+
+        .site-name {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 22px;
+            align-items: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #f15a24;
+        }
+
+        .nav-button {
+            background: transparent;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .nav-button:hover {
+            color: #f15a24;
+        }
+
+        .hero {
+            min-height: calc(100vh - 97px);
+            display: flex;
+            align-items: center;
+            padding: 60px 30px;
+        }
+
+        .hero-container {
+            width: 100%;
+            max-width: 1150px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .hero-text h1 {
+            font-size: 52px;
+            line-height: 1.1;
+            color: #002855;
+            margin-bottom: 22px;
+        }
+
+        .hero-text h1 span {
+            color: #f15a24;
+        }
+
+        .hero-text p {
+            font-size: 20px;
+            line-height: 1.6;
+            color: #4b5563;
+            margin-bottom: 20px;
+        }
+
+        .user-message {
+            color: #002855;
+            font-weight: bold;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 28px;
+            flex-wrap: wrap;
+        }
+
+        .primary-button,
+        .secondary-button {
+            display: inline-block;
+            padding: 14px 28px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .primary-button {
+            background: #f15a24;
+            color: white;
+        }
+
+        .primary-button:hover {
+            background: #d9480f;
+        }
+
+        .secondary-button {
+            background: #002855;
+            color: white;
+        }
+
+        .secondary-button:hover {
+            background: #001d3d;
+        }
+
+        .hero-logo-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hero-logo {
+            width: 100%;
+            max-width: 500px;
+            object-fit: contain;
+            filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.18));
+        }
+
+        .features {
+            background: white;
+            padding: 60px 30px;
+        }
+
+        .features-container {
+            max-width: 1100px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .feature-card {
+            background: #f4f6f8;
+            border-top: 5px solid #f15a24;
+            border-radius: 10px;
+            padding: 28px;
+            text-align: center;
+            box-shadow: 0 5px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        .feature-card h2 {
+            color: #002855;
+            margin-bottom: 12px;
+        }
+
+        .feature-card p {
+            color: #5b6573;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 900px) {
+            nav {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hero-container {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .button-group {
+                justify-content: center;
+            }
+
+            .hero-text h1 {
+                font-size: 40px;
+            }
+
+            .hero-logo {
+                max-width: 390px;
+            }
+
+            .features-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .logo-area {
+                flex-direction: column;
+            }
+
+            .site-name {
+                font-size: 21px;
+            }
+
+            nav ul {
+                gap: 14px;
+            }
+
+            .hero-text h1 {
+                font-size: 34px;
+            }
+
+            .hero-text p {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+
+<body>
+
+<nav>
+    <div class="logo-area">
+        <img
+            src="{% static 'testApp/images/mct-logo.png' %}"
+            alt="My College Transit logo"
+            class="nav-logo"
+        >
+
+        <div class="site-name">
+            My College Transit
+        </div>
+    </div>
+
+    <ul>
+        <li>
+            <a href="{% url 'home' %}">Home</a>
+        </li>
+
+        <li>
+            <a href="{% url 'routes' %}">Routes</a>
+        </li>
+
+        <li>
+            <a href="{% url 'livetransit' %}">Live Transit</a>
+        </li>
+
+        <li>
+            <a href="{% url 'about' %}">About</a>
+        </li>
+
+        {% if user.is_authenticated %}
+
+            <li>
+                <a href="{% url 'profile' %}">Profile</a>
+            </li>
+
+            <li>
+                <form action="{% url 'logout' %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit" class="nav-button">
+                        Logout
+                    </button>
+                </form>
+            </li>
+
+        {% else %}
+
+            <li>
+                <a href="{% url 'login' %}">Login</a>
+            </li>
+
+            <li>
+                <a href="{% url 'register' %}">Register</a>
+            </li>
+
+        {% endif %}
+    </ul>
+</nav>
