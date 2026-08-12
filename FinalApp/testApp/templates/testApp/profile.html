@@ -80,37 +80,215 @@
             color: #f15a24;
         }
 
+        /* ---------- Profile page ---------- */
+
         .container {
             width: 90%;
-            max-width: 700px;
-            margin: 60px auto;
+            max-width: 760px;
+            margin: 50px auto 70px;
             background: white;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0, 40, 85, 0.12);
+            overflow: hidden;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #002855 0%, #013a75 100%);
+            padding: 40px 35px;
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            color: white;
+        }
+
+        .avatar {
+            width: 84px;
+            height: 84px;
+            min-width: 84px;
+            border-radius: 50%;
+            background: #f15a24;
+            color: white;
+            font-size: 34px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+        }
+
+        .profile-header-text h1 {
+            margin: 0 0 6px;
+            color: white;
+            font-size: 26px;
+        }
+
+        .profile-header-text .welcome {
+            margin: 0;
+            font-size: 15px;
+            color: #cfe0f2;
+        }
+
+        .profile-body {
             padding: 35px;
-            border-radius: 12px;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
         }
 
-        h1 {
-            color: #002855;
-            margin-bottom: 10px;
+        .section-label {
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-size: 13px;
+            font-weight: bold;
+            color: #7b8794;
+            margin: 0 0 16px;
         }
 
-        .welcome {
-            font-size: 20px;
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
             margin-bottom: 30px;
         }
 
-        .profile-card {
+        .info-card {
             background: #eef5fb;
-            padding: 25px;
             border-left: 5px solid #f15a24;
             border-radius: 8px;
-            margin-bottom: 25px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
         }
 
-        .profile-card p {
-            margin: 12px 0;
-            font-size: 17px;
+        .info-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .info-icon {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            border-radius: 8px;
+            background: #002855;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .info-content {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .info-content .info-label {
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #52606d;
+        }
+
+        .info-content .info-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2933;
+            word-break: break-word;
+        }
+
+        .info-content .info-value.muted {
+            color: #9aa5b1;
+            font-weight: 500;
+            font-style: italic;
+        }
+
+        .email-add-toggle {
+            background: none;
+            border: none;
+            padding: 0;
+            margin-top: 6px;
+            color: #002855;
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: underline;
+            cursor: pointer;
+            align-self: flex-start;
+        }
+
+        .email-add-toggle:hover {
+            color: #f15a24;
+        }
+
+        .email-add-form {
+            display: none;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .email-add-form.open {
+            display: flex;
+        }
+
+        .email-add-form input[type="email"] {
+            flex: 1;
+            min-width: 160px;
+            padding: 9px 12px;
+            border: 1px solid #cbd2d9;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #1f2933;
+        }
+
+        .email-add-form input[type="email"]:focus {
+            outline: 2px solid #002855;
+            outline-offset: 1px;
+        }
+
+        .email-save-btn {
+            background: #002855;
+            color: white;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .email-save-btn:hover {
+            background: #013a75;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #e3f9e5;
+            color: #1b7a2e;
+            font-size: 13px;
+            font-weight: bold;
+            padding: 5px 12px;
+            border-radius: 20px;
+            margin-top: 8px;
+        }
+
+        .status-badge::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #1b7a2e;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            padding-top: 10px;
+            border-top: 1px solid #e4e9ef;
         }
 
         .logout-button {
@@ -120,7 +298,9 @@
             border: none;
             border-radius: 6px;
             font-size: 16px;
+            font-weight: bold;
             cursor: pointer;
+            transition: background 0.15s ease;
         }
 
         .logout-button:hover {
@@ -135,6 +315,26 @@
 
             .nav-links {
                 flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+                padding: 32px 24px;
+            }
+
+            .profile-body {
+                padding: 26px 22px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
                 justify-content: center;
             }
         }
@@ -170,36 +370,76 @@
 </nav>
 
 <div class="container">
-    <h1>User Profile</h1>
 
-    <p class="welcome">
-        Welcome, {{ user.username }}!
-    </p>
-
-    <div class="profile-card">
-        <p>
-            <strong>Username:</strong>
-            {{ user.username }}
-        </p>
-
-        <p>
-            <strong>Email:</strong>
-            {{ user.email|default:"No email added" }}
-        </p>
-
-        <p>
-            <strong>Account created:</strong>
-            {{ user.date_joined }}
-        </p>
+    <div class="profile-header">
+        <div class="avatar">{{ user.username|first }}</div>
+        <div class="profile-header-text">
+            <h1>{{ user.username }}</h1>
+            <p class="welcome">Welcome back to My College Transit</p>
+            <span class="status-badge">Active account</span>
+        </div>
     </div>
 
-    <form method="POST" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit" class="logout-button">
-            Log Out
-        </button>
-    </form>
+    <div class="profile-body">
+        <p class="section-label">Account details</p>
+
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="info-icon">U</div>
+                <div class="info-content">
+                    <span class="info-label">Username</span>
+                    <span class="info-value">{{ user.username }}</span>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-icon">@</div>
+                <div class="info-content">
+                    <span class="info-label">Email</span>
+                    {% if user.email %}
+                        <span class="info-value">{{ user.email }}</span>
+                    {% else %}
+                        <span class="info-value muted">No email added</span>
+
+                        <button type="button" class="email-add-toggle" onclick="toggleEmailForm()">
+                            + Add email
+                        </button>
+
+                        <!-- Frontend only for now -- point action at your add-email view once it exists -->
+                        <form class="email-add-form" id="emailAddForm" method="POST" action="">
+                            {% csrf_token %}
+                            <input type="email" name="email" placeholder="you@example.com" required>
+                            <button type="submit" class="email-save-btn">Save</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="info-card full-width">
+                <div class="info-icon">&#128197;</div>
+                <div class="info-content">
+                    <span class="info-label">Member since</span>
+                    <span class="info-value">{{ user.date_joined|date:"F j, Y" }}</span>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" action="{% url 'logout' %}" class="actions">
+            {% csrf_token %}
+            <button type="submit" class="logout-button">
+                Log Out
+            </button>
+        </form>
+    </div>
+
 </div>
+
+<script>
+    function toggleEmailForm() {
+        var form = document.getElementById('emailAddForm');
+        form.classList.toggle('open');
+    }
+</script>
 
 </body>
 </html>
