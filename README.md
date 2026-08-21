@@ -36,6 +36,9 @@ My College Transit is a web application that helps bridge the gap between on-cam
 *  Dynamic Navigation:
       . Guest see **Login** and **Register**
       . Logged-in users see **Profile** and **Logout**
+
+**Sprint 3: Live Transit Webpage**
+**Goal:** 
 ---
 ## Developers
 Mariam Alhroob
