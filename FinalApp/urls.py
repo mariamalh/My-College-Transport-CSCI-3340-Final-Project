@@ -44,7 +44,17 @@ urlpatterns = [
 
     path('about/', views.about, name='about'),
 
-    path('routes/', views.routes, name='routes'),
-
+    # Maps the main live transit page to the template controller view
     path('live-transit/', views.livetransit, name='livetransit'),
+
+    # Maps the live asynchronous coordinate background data stream
+    path('api/live-transit/', views.live_transit_api, name='live_transit_api'),
+
+    path('api/campus-stops/', views.campus_stops_api, name='campus_stops_api'),
+
+    path('api/transit-schedules/', views.transit_schedules_api, name='transit_schedules_api'),
 ]
+    
+
+
+    

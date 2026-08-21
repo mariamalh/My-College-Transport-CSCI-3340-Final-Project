@@ -1,13 +1,14 @@
 {% load static %}
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My College Transit - Live Map</title>
+    <link rel="icon" href="{% static 'testApp/images/mct-logo.png' %}" type="image/png">
 
-    <title>My College Transit</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        crossorigin="" />
 
     <style>
         * {
@@ -17,11 +18,16 @@
             font-family: Arial, Helvetica, sans-serif;
         }
 
-        body {
+        /* Enforce absolute vertical constraints on the master body element */
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
             background: #f4f6f8;
             color: #1f2933;
         }
 
+        /* --- Header / Navigation Styling --- */
         nav {
             background: #002855;
             color: white;
@@ -29,6 +35,9 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            height: 97px; /* Fallback rendering boundary lock */
+            position: relative;
+            z-index: 1010;
         }
 
         .logo-area {
@@ -81,241 +90,530 @@
             color: #f15a24;
         }
 
-        .hero {
-            min-height: calc(100vh - 97px);
-            display: flex;
-            align-items: center;
-            padding: 60px 30px;
-        }
-
-        .hero-container {
+        .map-wrapper {
+            position: absolute;
+            top: 97px;      /* Lock precisely right below your 97px navbar */
+            bottom: 0px;    /* Force the canvas wrapper all the way to the bottom edge */
+            left: 0px;
+            right: 0px;
             width: 100%;
-            max-width: 1150px;
-            margin: auto;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 60px;
-            align-items: center;
+            height: calc(100vh - 97px); /* Explicit calculation forces non-zero rendering limits */
+            z-index: 1;
         }
 
-        .hero-text h1 {
-            font-size: 52px;
-            line-height: 1.1;
-            color: #002855;
-            margin-bottom: 22px;
+        #map { 
+            height: 100% !important; 
+            width: 100% !important; 
+            display: block; /* Overrides default inline properties to force explicit spacing shapes */
         }
 
-        .hero-text h1 span {
-            color: #f15a24;
+        /* Floating Transit Dashboard Control Panel */
+        .transit-panel {
+            position: absolute; 
+            top: 20px; 
+            right: 20px; 
+            z-index: 1000;
+            background: white; 
+            padding: 24px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.12); 
+            width: 310px; 
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
 
-        .hero-text p {
-            font-size: 20px;
-            line-height: 1.6;
-            color: #4b5563;
-            margin-bottom: 20px;
+        /* Formatting layout styles for the control panel rows */
+        .transit-panel h3 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1f2933;
+            margin-top: 0;
+            margin-bottom: 20px; 
+            letter-spacing: -0.3px;
         }
 
-        .user-message {
-            color: #002855;
-            font-weight: bold;
-        }
-
-        .button-group {
+        .transit-label {
             display: flex;
-            gap: 15px;
-            margin-top: 28px;
-            flex-wrap: wrap;
-        }
-
-        .primary-button,
-        .secondary-button {
-            display: inline-block;
-            padding: 14px 28px;
-            border-radius: 7px;
-            text-decoration: none;
-            font-size: 17px;
-            font-weight: bold;
-        }
-
-        .primary-button {
-            background: #f15a24;
-            color: white;
-        }
-
-        .primary-button:hover {
-            background: #d9480f;
-        }
-
-        .secondary-button {
-            background: #002855;
-            color: white;
-        }
-
-        .secondary-button:hover {
-            background: #001d3d;
-        }
-
-        .hero-logo-wrapper {
-            display: flex;
-            justify-content: center;
             align-items: center;
+            gap: 12px; 
+            margin-bottom: 14px; 
+            font-size: 15px;
+            font-weight: 700; 
+            cursor: pointer;
+            line-height: 1.2; 
         }
 
-        .hero-logo {
-            width: 100%;
-            max-width: 500px;
-            object-fit: contain;
-            filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.18));
+        .transit-label:last-of-type {
+            margin-bottom: 0;
         }
 
-        .features {
-            background: white;
-            padding: 60px 30px;
+        .transit-label input {
+            width: 18px;
+            height: 18px;
+            margin: 0; 
+            cursor: pointer;
         }
 
-        .features-container {
-            max-width: 1100px;
-            margin: auto;
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 24px;
+        .text-volt { color: #10B981; }    
+        .text-scooter { color: #8B5CF6; } 
+        .text-metro { color: #0EA5E9; }   
+        .text-vaquero { color: #EF4444; } 
+        .text-orange { color: #F59E0B; } 
+
+
+        /* Custom tracking dots styling overrides */
+        .custom-user-dot {
+            background: transparent;
+            border: none;
         }
 
-        .feature-card {
-            background: #f4f6f8;
-            border-top: 5px solid #f15a24;
-            border-radius: 10px;
-            padding: 28px;
-            text-align: center;
-            box-shadow: 0 5px 16px rgba(0, 0, 0, 0.08);
-        }
-
-        .feature-card h2 {
-            color: #002855;
-            margin-bottom: 12px;
-        }
-
-        .feature-card p {
-            color: #5b6573;
-            line-height: 1.5;
-        }
-
+        /* Responsive UI Scaling rules */
         @media (max-width: 900px) {
             nav {
                 flex-direction: column;
                 gap: 18px;
+                height: auto;
             }
-
             nav ul {
                 flex-wrap: wrap;
                 justify-content: center;
             }
-
-            .hero-container {
-                grid-template-columns: 1fr;
-                text-align: center;
-            }
-
-            .button-group {
-                justify-content: center;
-            }
-
-            .hero-text h1 {
-                font-size: 40px;
-            }
-
-            .hero-logo {
-                max-width: 390px;
-            }
-
-            .features-container {
-                grid-template-columns: 1fr;
+            .map-wrapper {
+                position: relative;
+                height: calc(100vh - 160px);
+                top: 0;
             }
         }
 
-        @media (max-width: 520px) {
-            .logo-area {
-                flex-direction: column;
-            }
+        .custom-transit-marker {
+            background: transparent !important;
+            border: none !important;
+        }
 
-            .site-name {
-                font-size: 21px;
-            }
+        .route-destination-marker {
+            background: transparent;
+            border: 0;
+        }
 
-            nav ul {
-                gap: 14px;
-            }
+        .route-destination-marker span {
+            display: block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid white;
+            border-radius: 50%;
+            background: #16a34a;
+            box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+        }
 
-            .hero-text h1 {
-                font-size: 34px;
-            }
+        .schedule-popup h3 {
+            margin: 0 0 8px;
+            color: #002855;
+        }
 
-            .hero-text p {
-                font-size: 18px;
-            }
+        .schedule-popup p {
+            margin: 6px 0;
         }
     </style>
 </head>
-
-
 <body>
 
-<nav>
-    <div class="logo-area">
-        <img
-            src="{% static 'testApp/images/mct-logo.png' %}"
-            alt="My College Transit logo"
-            class="nav-logo"
-        >
-
-        <div class="site-name">
-            My College Transit
+    <!-- Unified Global Navigation Header -->
+    <nav>
+        <div class="logo-area">
+            <img src="{% static 'testApp/images/mct-logo.png' %}" alt="My College Transit logo" class="nav-logo">
+            <div class="site-name">My College Transit</div>
         </div>
+        <ul>
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li><a href="{% url 'livetransit' %}">Live Transit</a></li>
+            <li><a href="{% url 'about' %}">About</a></li>
+            {% if user.is_authenticated %}
+                <li><a href="{% url 'profile' %}">Profile</a></li>
+                <li>
+                    <form action="{% url 'logout' %}" method="POST">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-button">Logout</button>
+                    </form>
+                </li>
+            {% else %}
+                <li><a href="{% url 'login' %}">Login</a></li>
+                <li><a href="{% url 'register' %}">Register</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <div class="map-wrapper">
+        <div class="transit-panel">
+            <h3>Campus Transit</h3>
+            <!-- Search Interface Injection Box -->
+             <div id="eta-display" style="margin: 10px 0; padding: 8px; background: #e6f7ff; border-radius: 4px; font-weight: bold; color: #0050b3; display: none;"></div>
+            <div style="margin-bottom: 15px;">
+                  <label for="stop-search-input" style="display: block; margin-bottom: 4px; font-size: 12px; font-weight: bold;">Destination</label>
+                <input type="text" id="stop-search-input" placeholder="🔍 Search campus stops..." 
+                       style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px;">
+                  <label for="start-location-input" style="display: block; margin: 10px 0 4px; font-size: 12px; font-weight: bold;">Starting location</label>
+                  <input type="text" id="start-location-input" placeholder="Current location or campus stop"
+                      style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px;">
+                  <button type="button" id="use-live-location" style="margin-top: 8px; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; background: white; cursor: pointer;">Use my current location</button>
+            </div>
+            
+            <label class="transit-label">
+                <input type="checkbox" id="toggle-volt"> 
+                <span class="text-volt">VOLT</span>
+            </label>
+            
+            <label class="transit-label">
+                <input type="checkbox" id="toggle-scooters"> 
+                <span class="text-scooter">E-Scooters</span>
+            </label>
+            
+            <label class="transit-label">
+                <input type="checkbox" id="toggle-metro"> 
+                <span class="text-metro">Valley Metro</span>
+            </label>
+            
+            <label class="transit-label">
+                <input type="checkbox" id="toggle-buses"> 
+                <span class="text-vaquero">Vaquero Express</span>
+            </label>
+            
+            <label class="transit-label">
+                <input type="checkbox" id="toggle-orange"> 
+                <span class="text-orange">Metro Express Orange Line</span>
+            </label>
+        </div>
+
+        <div id="map"></div>
     </div>
 
-    <ul>
-        <li>
-            <a href="{% url 'home' %}">Home</a>
-        </li>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+        crossorigin=""></script>
+    <script>
+        const map = L.map('map').setView([26.3050, -98.1740], 14.5); 
 
-        <li>
-            <a href="{% url 'routes' %}">Routes</a>
-        </li>
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
 
-        <li>
-            <a href="{% url 'livetransit' %}">Live Transit</a>
-        </li>
+        let allStopMarkers = [];
+        let userCoordinates = null;
+        let stopsLoaded = false;
+        let pendingScheduleType = null;
+        let transitSchedules = {};
+        let schedulesLoaded = false;
 
-        <li>
-            <a href="{% url 'about' %}">About</a>
-        </li>
+        const layers = {
+            volt: L.layerGroup().addTo(map),
+            scooter: L.layerGroup().addTo(map),
+            valleymetro: L.layerGroup().addTo(map),
+            vaquero: L.layerGroup().addTo(map),
+            orange: L.layerGroup().addTo(map)
+        };
+        const searchRouteLayer = L.layerGroup().addTo(map);
+        const schedulePopup = L.popup({ maxWidth: 320 });
 
-        {% if user.is_authenticated %}
+        if (navigator.geolocation) {
+            let initializedCentering = false;
 
-            <li>
-                <a href="{% url 'profile' %}">Profile</a>
-            </li>
+            navigator.geolocation.watchPosition(position => {
+                userCoordinates = [position.coords.latitude, position.coords.longitude];
+                
+                if (!initializedCentering) {
+                    map.setView(userCoordinates, 15);
+                    initializedCentering = true;
+                }
 
-            <li>
-                <form action="{% url 'logout' %}" method="POST">
-                    {% csrf_token %}
-                    <button type="submit" class="nav-button">
-                        Logout
-                    </button>
-                </form>
-            </li>
+                if (window.userMarker) {
+                    window.userMarker.setLatLng(userCoordinates);
+                } else {
+                    window.userMarker = L.marker(userCoordinates, {
+                        icon: L.divIcon({
+                            className: 'custom-user-dot',
+                            html: '<div style="background:#002855;width:16px;height:16px;border-radius:50%;border:3px solid white;box-shadow:0 0 6px rgba(0,0,0,0.4);"></div>'
+                        })
+                    }).addTo(map).bindPopup("<b>You are here</b>").openPopup();
+                }
+            }, error => {
+                console.warn("Location tracking permission denied or timeout:", error);
+                if (!initializedCentering) {
+                    map.setView([26.3050, -98.1740], 14.5);
+                    initializedCentering = true;
+                }
+            }, { enableHighAccuracy: true, timeout: 10000 });
+        }
 
-        {% else %}
+        function createCustomVectorIcon(type) {
+            let transitColor = '#6B7280'; 
+            if (type === 'volt') { transitColor = '#10B981'; }          
+            if (type === 'scooter') { transitColor = '#8B5CF6'; }       
+            if (type === 'valleymetro') { transitColor = '#0EA5E9'; }   
+            if (type === 'vaquero') { transitColor = '#EF4444'; }       
+            if (type === 'orange') { transitColor = '#F59E0B'; }        
 
-            <li>
-                <a href="{% url 'login' %}">Login</a>
-            </li>
+            const pinSvg = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" style="width:24px; height:32px;">
+                    <path fill="${transitColor}" d="M172.268 501.67C26.97 291.031 0 269.413 0 192 0 85.961 85.961 0 192 0s192 85.961 192 186c0 77.413-26.97 99.031-172.268 309.67-9.535 13.774-29.93 13.773-39.464 0zM192 272c44.183 0 80-35.817 80-80s-35.817-80-80-80-80 35.817-80 80 35.817 80 80 80z"/>
+                </svg>`;
 
-            <li>
-                <a href="{% url 'register' %}">Register</a>
-            </li>
+            return L.divIcon({
+                html: pinSvg,
+                className: 'custom-transit-marker',
+                popupAnchor: [0, -28]
+            });
+        }
 
-        {% endif %}
-    </ul>
-</nav>
+        function getTransportationDetails(type) {
+            const transportationDetails = {
+                volt: { name: 'VOLT', speedKmh: 18 },
+                scooter: { name: 'E-Scooter', speedKmh: 15 },
+                valleymetro: { name: 'Valley Metro', speedKmh: 25 },
+                vaquero: { name: 'Vaquero Express', speedKmh: 25 },
+                orange: { name: 'Metro Express Orange Line', speedKmh: 25 }
+            };
+
+            return transportationDetails[type] || { name: 'Walking', speedKmh: 5 };
+        }
+
+        function loadDatabaseTransitStops() {
+            fetch('/api/campus-stops/')
+                .then(response => response.json())
+                .then(data => {
+                    Object.values(layers).forEach(layer => layer.clearLayers());
+                    allStopMarkers = [];
+                    stopsLoaded = true;
+
+                    if (!data.stops || data.stops.length === 0) return;
+
+                    data.stops.forEach(stop => {
+                        const layerType = stop.type === 'metro' ? 'orange' : stop.type;
+                        const customPin = createCustomVectorIcon(layerType);
+                        const stopLatLng = [stop.lat, stop.lng];
+                        const stopRecord = { name: stop.name.toLowerCase(), displayName: stop.name, info: stop.info, marker: null, type: layerType };
+                        
+                        const marker = L.marker(stopLatLng, { icon: customPin });
+                        stopRecord.marker = marker;
+                        
+                        marker.bindPopup(`<b>${stop.name}</b><br><p style="margin-top:5px;font-size:13px;color:#4b5563;">${stop.info}</p>`);
+
+                        if (layers[layerType]) {
+                            marker.addTo(layers[layerType]);
+                            allStopMarkers.push(stopRecord);
+                        }
+                    });
+
+                    if (pendingScheduleType && schedulesLoaded) {
+                        showSchedulePopup(pendingScheduleType);
+                        pendingScheduleType = null;
+                    }
+                })
+                .catch(error => {
+                    stopsLoaded = true;
+                    console.error("Database parsing exception:", error);
+                });
+        }
+
+        function loadTransitSchedules() {
+            fetch('/api/transit-schedules/')
+                .then(response => {
+                    if (!response.ok) throw new Error(`Schedule request failed (${response.status})`);
+                    return response.json();
+                })
+                .then(data => {
+                    transitSchedules = data.schedules || {};
+                    schedulesLoaded = true;
+                    if (pendingScheduleType && stopsLoaded) {
+                        showSchedulePopup(pendingScheduleType);
+                        pendingScheduleType = null;
+                    }
+                })
+                .catch(error => {
+                    schedulesLoaded = true;
+                    console.error("Schedule parsing exception:", error);
+                });
+        }
+
+        loadDatabaseTransitStops();
+        loadTransitSchedules();
+
+        function findMatchingStop(queryText) {
+            const queryWords = queryText.toLowerCase().trim().split(/\s+/).filter(Boolean);
+            if (queryWords.length === 0) return null;
+
+            return allStopMarkers.find(item =>
+                queryWords.every(word => item.name.includes(word))
+            );
+        }
+
+        function showSchedulePopup(transportType) {
+            const transportation = getTransportationDetails(transportType);
+            const schedules = transitSchedules[transportType] || [];
+            const matchingStops = allStopMarkers.filter(stop => stop.type === transportType);
+            const popupContent = schedules.length
+                ? `<div class="schedule-popup"><h3>${transportation.name} Schedule</h3>${schedules.map(item => `<p><b>${item.route}</b><br><b>${item.stop}</b><br>${item.day}: ${item.departure}</p>`).join('')}</div>`
+                : `<div class="schedule-popup"><h3>${transportation.name} Schedule</h3><p>Schedule information unavailable.</p></div>`;
+            const popupLocation = matchingStops.length
+                ? matchingStops[0].marker.getLatLng()
+                : map.getCenter();
+
+            schedulePopup
+                .setLatLng(popupLocation)
+                .setContent(popupContent)
+                .openOn(map);
+        }
+
+        function getSelectedOrigin() {
+            const startQuery = document.getElementById('start-location-input').value.trim();
+            if (!startQuery) {
+                return userLocation || L.latLng(26.3017, -98.1743);
+            }
+
+            const startStop = findMatchingStop(startQuery);
+            if (!startStop) {
+                throw new Error(`Starting location not found: ${startQuery}`);
+            }
+
+            return startStop.marker.getLatLng();
+        }
+
+        function routeToStop(stop) {
+            const destination = stop.marker.getLatLng();
+            const etaDiv = document.getElementById('eta-display');
+
+            let origin;
+            try {
+                origin = getSelectedOrigin();
+            } catch (error) {
+                etaDiv.textContent = error.message;
+                etaDiv.style.display = 'block';
+                searchRouteLayer.clearLayers();
+                return;
+            }
+
+            searchRouteLayer.clearLayers();
+            etaDiv.textContent = 'Calculating route...';
+            etaDiv.style.display = 'block';
+
+            const routeProfile = stop.type === 'scooter' ? 'foot' : 'driving';
+            const url = `https://router.project-osrm.org/route/v1/${routeProfile}/${origin.lng},${origin.lat};${destination.lng},${destination.lat}?overview=full&geometries=geojson`;
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) throw new Error(`Routing request failed (${response.status})`);
+                    return response.json();
+                })
+                .then(data => {
+                    const route = data.routes && data.routes[0];
+                    if (!route) throw new Error('No walking route found');
+
+                    const routeCoordinates = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+                    L.polyline(routeCoordinates, {
+                        color: '#2563eb', weight: 5, opacity: 0.85
+                    }).addTo(searchRouteLayer);
+
+                    const destinationIcon = L.divIcon({
+                        className: 'route-destination-marker',
+                        html: '<span></span>',
+                        iconAnchor: [9, 9]
+                    });
+                    L.marker(destination, { icon: destinationIcon }).addTo(searchRouteLayer);
+
+                    const transportation = getTransportationDetails(stop.type);
+                    const estimatedSeconds = route.distance / (transportation.speedKmh / 3.6);
+                    const etaMinutes = Math.max(1, Math.round(estimatedSeconds / 60));
+                    const distanceKm = (route.distance / 1000).toFixed(1);
+                    const etaText = `Estimated ${etaMinutes} min via ${transportation.name} (${distanceKm} km)`;
+                    etaDiv.textContent = `ETA to ${stop.displayName}: ${etaText.replace('Estimated ', '')}`;
+                    map.fitBounds(L.latLngBounds(routeCoordinates), { padding: [40, 40] });
+                })
+                .catch(error => {
+                    etaDiv.textContent = `Could not calculate a route: ${error.message}`;
+                    console.error('Route calculation error:', error);
+                });
+        }
+
+        document.getElementById('stop-search-input').addEventListener('input', function (e) {
+            const queryText = e.target.value.toLowerCase().trim();
+            const etaDiv = document.getElementById('eta-display');
+            if (queryText.length < 3) {
+                searchRouteLayer.clearLayers();
+                etaDiv.textContent = '';
+                etaDiv.style.display = 'none';
+                return;
+            }
+
+            const matchingStop = findMatchingStop(queryText);
+            if (!matchingStop) {
+                searchRouteLayer.clearLayers();
+                etaDiv.textContent = 'No matching campus stop found.';
+                etaDiv.style.display = 'block';
+                return;
+            }
+
+            map.setView(matchingStop.marker.getLatLng(), 16);
+            routeToStop(matchingStop);
+        });
+
+        document.getElementById('start-location-input').addEventListener('change', () => {
+            document.getElementById('stop-search-input').dispatchEvent(new Event('input'));
+        });
+
+        document.getElementById('use-live-location').addEventListener('click', () => {
+            document.getElementById('start-location-input').value = '';
+            document.getElementById('stop-search-input').dispatchEvent(new Event('input'));
+        });
+
+        function bindToggleElement(checkboxId, pinLayerGroup, transportType) {
+            const el = document.getElementById(checkboxId);
+            if (el) {
+                if (!el.checked) {
+                    map.removeLayer(pinLayerGroup);
+                }
+
+                el.addEventListener('change', (e) => {
+                    if (e.target.checked) {
+                        map.addLayer(pinLayerGroup);
+                        if (stopsLoaded && schedulesLoaded) {
+                            showSchedulePopup(transportType);
+                        } else {
+                            pendingScheduleType = transportType;
+                        }
+                    } else {
+                        map.removeLayer(pinLayerGroup);
+                        map.closePopup(schedulePopup);
+                        if (pendingScheduleType === transportType) {
+                            pendingScheduleType = null;
+                        }
+                    }
+                });
+            }
+        }
+
+        bindToggleElement('toggle-volt', layers.volt, 'volt');
+        bindToggleElement('toggle-scooters', layers.scooter, 'scooter'); 
+        bindToggleElement('toggle-metro', layers.valleymetro, 'valleymetro'); 
+        bindToggleElement('toggle-buses', layers.vaquero, 'vaquero');
+        bindToggleElement('toggle-orange', layers.orange, 'orange');
+
+        let routingControl = null;
+        let userLocation = null;
+
+        // Track user's live position
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function(position) {
+                userLocation = L.latLng(position.coords.latitude, position.coords.longitude);
+            }, function() {
+                // Fallback if browser blocks geolocation
+                userLocation = L.latLng(26.3017, -98.1743); 
+            });
+        } else {
+            userLocation = L.latLng(26.3017, -98.1743);
+        }
+
+        // Dictionary of campus locations to map search terms to actual coordinates
+        const campusLocations = {
+            "library": { lat: 26.3048, lng: -98.1718, name: "UTRGV Edinburg Library" },
+            "student union": { lat: 26.3060, lng: -98.1730, name: "Student Union" }
+            // Add other campus coordinates here
+        };
+
+    </script>
+</body>
+</html>
